@@ -5,11 +5,21 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [0.3.4] — 2026-12-03
+
+### Security
+- Back-merge main into release/next (#114)
+
+
 ## [0.3.3] — 2026-12-03
 
 ### Bug Fixes
 - **deps**: Update dependency @modelcontextprotocol/sdk to ^1.32.2 [security]
 - **deps**: Update dependency ajv to v8.18.0 [security]
+
+
+### Documentation
+- Update CHANGELOG.md for v0.3.3 [skip ci]
 
 
 ## [0.3.2] — 2026-11-28
