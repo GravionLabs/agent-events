@@ -1,13 +1,17 @@
-// Renovate keeps the npm packages (root and site/) and the GitHub Actions (workflows and action.yml) current: a few
-// pull requests a week against the default branch, gated by CI, merged by a person (no automerge).
+// Renovate keeps the npm packages (root and site/) and the GitHub Actions (workflows and action.yml) current: one pull
+// request a week for every non-major update and security fix, and one per major, against release/next, gated by CI,
+// merged by a person (no automerge).
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   // github>GravionLabs/ci: 7 days minimum release age (security fixes exempt), actions pinned to commit SHAs.
+  // github>GravionLabs/ci:release-next: pull requests against release/next, one group "all non-major dependencies"
+  // (minor, patch, pin, digest and security fixes); no groupName here, a later rule would split that group again.
   extends: [
     "config:recommended",
     ":semanticCommits",
     ":dependencyDashboard",
     "github>GravionLabs/ci",
+    "github>GravionLabs/ci:release-next",
   ],
   // `chore(deps): ...` keeps dependency updates out of the release notes.
   // Issue titles start with their level: the dashboard is a PBI.
@@ -30,12 +34,6 @@
   vulnerabilityAlerts: { enabled: true, labels: ["security"], schedule: ["at any time"] },
   osvVulnerabilityAlerts: true,
   packageRules: [
-    {
-      // The site's tools in one pull request.
-      groupName: "site",
-      matchFileNames: ["site/**"],
-      matchUpdateTypes: ["minor", "patch"],
-    },
     {
       // Packages the repository pins to an exact version (no range in package.json) keep it.
       matchManagers: ["npm"],
