@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
-import { checkRun, hasErrors } from '../src/check.ts'
+import { checkCommand, checkRun, hasErrors } from '../src/check.ts'
 
 // Returns the error messages of one run file, from the single validator in src/check.ts; empty when valid.
 export function checkRunFile(text: string): string[] {
@@ -84,4 +84,28 @@ describe('progress and subject title', () => {
     )
     assert.match(f.map((x) => x.message).join(), /title/)
   })
+})
+
+describe('command fixtures', () => {
+  for (const kind of ['valid', 'invalid'] as const) {
+    const dir = new URL(`../fixtures/commands/${kind}/`, import.meta.url)
+    const files = readdirSync(dir).filter((f) => f.endsWith('.json'))
+    it(`${kind} exist`, () => assert.ok(files.length > 0))
+    for (const f of files) {
+      it(`${kind}/${f}`, () => {
+        const findings = checkCommand(readFileSync(new URL(f, dir), 'utf8'))
+        assert.equal(hasErrors(findings), kind === 'invalid', JSON.stringify(findings))
+      })
+    }
+  }
+  it('has a passing and a failing sample per core command type', () => {
+    const names = (k: string) =>
+      readdirSync(new URL(`../fixtures/commands/${k}/`, import.meta.url)).join()
+    for (const t of ['run-stop', 'attention-answer']) {
+      assert.match(names('valid'), new RegExp(t))
+      assert.match(names('invalid'), new RegExp(t))
+    }
+  })
+  it('rejects text that is not JSON', () =>
+    assert.deepEqual(checkCommand('{'), [{ line: 1, level: 'error', message: 'not JSON' }]))
 })

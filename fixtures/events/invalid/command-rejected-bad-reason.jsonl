@@ -1,0 +1,2 @@
+{"v":1,"seq":1,"ts":"2026-11-26T10:00:01.000Z","run":"r1","type":"run.started","tone":"neutral","profiles":[],"host":{}}
+{"v":1,"seq":2,"ts":"2026-11-26T10:00:02.000Z","run":"r1","type":"command.rejected","tone":"warning","command":"c1","reason":"Not A Code"}

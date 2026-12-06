@@ -14,11 +14,12 @@ Status: 0.x, the core is being rebuilt (see [ADR 0001](docs/adr/0001-general-cor
 
 | Path                                               | What                                                                                                 |
 | :------------------------------------------------- | :--------------------------------------------------------------------------------------------------- |
-| [SPEC.md](SPEC.md)                                 | the core: events, subject and links, tasks, attention, host, tone, profiles, compatibility, security |
+| [SPEC.md](SPEC.md)                                 | the core: events, subject and links, tasks, attention, commands, host, tone, profiles, compatibility, security |
 | [bindings/jsonl-file.md](bindings/jsonl-file.md)   | the jsonl-file binding: file, origin, lifecycle, retention, location |
 | [bindings/mcp.md](bindings/mcp.md)                 | the mcp binding (draft): agents write through tools, readers subscribe to resources |
 | [docs/adr/](docs/adr/)                             | decisions: [0001](docs/adr/0001-general-core-with-profiles-and-bindings.md) core, profiles, bindings; [0002](docs/adr/0002-separate-reason-code-from-human-text.md) reason code apart from human text; [0003](docs/adr/0003-declare-profile-schemas-in-run-started.md) profile schemas declared in run.started; [0004](docs/adr/0004-binding-contract-and-envelope-stamping.md) binding contract, envelope stamping (proposed); [0005](docs/adr/0005-run-commands-as-the-inbound-counterpart-of-events.md) run commands; [0006](docs/adr/0006-one-run-directory-per-user.md) one run directory per user |
 | `schema/v0/core.schema.json`                       | one line of a run file                                                                               |
+| `schema/v0/command.schema.json`                    | one command for a run; fixtures in `fixtures/commands/valid/*.json`, `invalid/*.json`; `npx agent-events validate-command <file>` |
 | `fixtures/events/valid/*.jsonl`, `invalid/*.jsonl` | writer fixtures: accepted and rejected run files                                                     |
 | [docs/getting-started.md](docs/getting-started.md) | write and read a run in minutes: where run files live, shell function, Claude Code hook, MCP tool call, readers, filtering by origin |
 | [docs/bindings.md](docs/bindings.md)               | which binding to use, who aggregates, run commands; writing a binding: the contract |

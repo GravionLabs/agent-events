@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gravionlabs.github.io/agent-events/schema/v0/command.schema.json",
+  "title": "agent-events run command",
+  "description": "One command for a run (ADR 0005). Unknown fields and unknown command types stay valid; profile commands are <profile>.<name> with fields under an object of the profile's name.",
+  "type": "object",
+  "required": ["v", "id", "ts", "run", "type", "issuer"],
+  "properties": {
+    "v": { "const": 1 },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$", "description": "unique per command (UUID or ULID); also the file name <id>.json in the jsonl-file binding" },
+    "ts": { "type": "string", "format": "date-time", "description": "time at the controller, informational" },
+    "run": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$", "description": "the target run" },
+    "type": { "type": "string", "minLength": 1 },
+    "issuer": {
+      "type": "object",
+      "description": "the controller; informational, not an authentication",
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "type": "string", "minLength": 1 },
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "allOf": [
+    { "if": { "properties": { "type": { "const": "run.stop" } }, "required": ["type"] },
+      "then": {
+        "properties": { "when": { "enum": ["after-task", "now"], "description": "default after-task" } }
+      } },
+    { "if": { "properties": { "type": { "const": "attention.answer" } }, "required": ["type"] },
+      "then": {
+        "required": ["attention", "text"],
+        "properties": {
+          "attention": { "type": "string", "minLength": 1, "maxLength": 256, "description": "the id of an open attention" },
+          "text": { "type": "string", "minLength": 1 },
+          "choice": { "type": "string", "minLength": 1 }
+        }
+      } }
+  ]
+}
