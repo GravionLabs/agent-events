@@ -1,7 +1,14 @@
 #!/usr/bin/env node
 import { globSync, readFileSync, realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { checkRun, compileSchemas, declaredSchemas, hasErrors } from './check.ts'
+import {
+  checkCommand,
+  checkRun,
+  compileSchemas,
+  declaredSchemas,
+  type Finding,
+  hasErrors,
+} from './check.ts'
 import { fold } from './fold.ts'
 
 const USAGE = `Usage: agent-events validate <file|glob|-> [more files] [--profile <path|url>]... [--declared-profiles]
@@ -11,6 +18,10 @@ the file rules. Findings print one per line as <file>:<line>: <error|note>: <mes
 --declared-profiles also fetches every https URL of profileSchemas in the run.started of
 each file (no network access without it); a --profile schema with the same $id replaces the fetch.
 Exit code: 0 when no error (notes allowed), 1 on errors or bad usage.
+
+Usage: agent-events validate-command <file|glob|-> [more files]
+
+Checks command files (one JSON object each, ADR 0005) against the command schema; same output and exit code.
 
 Usage: agent-events state <file|-> [--now <ts>]
 
@@ -70,6 +81,31 @@ function state(args: string[], io: Io): number {
   return 0
 }
 
+function validateCommands(args: string[], io: Io): number {
+  if (args.length === 0) {
+    io.err(USAGE)
+    return 1
+  }
+  const files = args.flatMap((t) => (t !== '-' && isGlob(t) ? globSync(t).sort() : [t]))
+  if (files.length === 0) {
+    io.err(`no file matches ${args.join(' ')}`)
+    return 1
+  }
+  let failed = false
+  for (const file of files) {
+    let findings: Finding[]
+    try {
+      findings = checkCommand(file === '-' ? io.stdin() : readFileSync(file, 'utf8'))
+    } catch (e) {
+      findings = [{ line: 0, level: 'error', message: (e as Error).message }]
+    }
+    for (const f of findings)
+      io.out(`${file === '-' ? '<stdin>' : file}:${f.line}: ${f.level}: ${f.message}`)
+    if (hasErrors(findings)) failed = true
+  }
+  return failed ? 1 : 0
+}
+
 // Runs the CLI; returns the exit code.
 export async function main(argv: string[], io: Io = defaultIo): Promise<number> {
   const [command, ...rest] = argv
@@ -78,6 +114,7 @@ export async function main(argv: string[], io: Io = defaultIo): Promise<number> 
     return 0
   }
   if (command === 'state') return state(rest, io)
+  if (command === 'validate-command') return validateCommands(rest, io)
   if (command !== 'validate') {
     io.err(USAGE)
     return 1

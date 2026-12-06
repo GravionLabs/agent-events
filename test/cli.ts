@@ -314,3 +314,19 @@ describe('state command', () => {
     assert.equal((await run(['state'])).code, 1)
   })
 })
+
+describe('validate-command', () => {
+  for (const kind of ['valid', 'invalid'] as const) {
+    const dir = `fixtures/commands/${kind}`
+    for (const f of readdirSync(path(dir)).filter((x) => x.endsWith('.json'))) {
+      it(`${kind}/${f}`, async () => {
+        const { code, out } = await run(['validate-command', path(`${dir}/${f}`)])
+        assert.equal(code, kind === 'valid' ? 0 : 1, out.join('\n'))
+      })
+    }
+  }
+  it('reads stdin and needs an argument', async () => {
+    assert.equal((await run(['validate-command', '-'], '{')).code, 1)
+    assert.equal((await run(['validate-command'])).code, 1)
+  })
+})

@@ -26,7 +26,7 @@ Aggregating further, across users, machines or containers, is the job of an agen
 
 ### Run commands
 
-Events flow out of a run. [ADR 0005](adr/0005-run-commands-as-the-inbound-counterpart-of-events.md) (accepted) adds the inbound direction: **commands** such as `run.stop` or `attention.answer`, which a controller submits through the binding and only the writer of the run consumes. The writer reports the outcome as events of the same run, so a command never writes events itself. The ADR describes the `jsonl-file` form (a directory `<run>.commands/` next to the run file). [SPEC.md](../SPEC.md), the schemas and the binding documents do not define commands yet; the `mcp` draft has no command tool, and a relay carrying commands back is only an option of the proposal.
+Events flow out of a run. [ADR 0005](adr/0005-run-commands-as-the-inbound-counterpart-of-events.md) (accepted) adds the inbound direction: **commands** such as `run.stop` or `attention.answer`, which a controller submits through the binding and only the writer of the run consumes. The writer reports the outcome as events of the same run, so a command never writes events itself. The ADR describes the `jsonl-file` form (a directory `<run>.commands/` next to the run file). [SPEC.md](../SPEC.md#commands) and `schema/v0/command.schema.json` define the command envelope, the core command types, `accepts` and the `command.*` events. A binding says in its Commands section how a controller submits a command, how the writer receives it, the latency promised and access: [jsonl-file](../bindings/jsonl-file.md#commands) does; the `mcp` draft has no command tool yet, and says so.
 
 ## Roles
 

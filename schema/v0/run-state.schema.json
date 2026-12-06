@@ -4,7 +4,7 @@
   "title": "agent-events core run state",
   "description": "The fold of the events of one run. Folding rules are in SPEC.md. Profiles extend this object under their own name.",
   "type": "object",
-  "required": ["v", "run", "status", "tasks", "finished", "attentions", "needsYou", "links", "gaps", "lastSeq"],
+  "required": ["v", "run", "status", "tasks", "finished", "attentions", "needsYou", "commands", "links", "gaps", "lastSeq"],
   "properties": {
     "v": { "const": 1 },
     "run": { "type": "string" },
@@ -29,6 +29,7 @@
     },
     "attentions": { "type": "array", "description": "open attentions in raise order", "items": { "$ref": "#/$defs/attention" } },
     "needsYou": { "type": "boolean", "description": "true when an open attention has needsYou true" },
+    "commands": { "type": "array", "description": "outcome per command, in order of its first command.* event", "items": { "$ref": "#/$defs/command" } },
     "links": { "$ref": "#/$defs/links", "description": "links of step.finished and attention events, first occurrence of rel+url" },
     "gaps": {
       "type": "array",
@@ -105,6 +106,16 @@
           "text": { "type": "string" },
           "links": { "$ref": "#/$defs/links" }
         }
+      }
+    },
+    "command": {
+      "type": "object",
+      "required": ["command", "status"],
+      "properties": {
+        "command": { "type": "string", "description": "the command id" },
+        "status": { "enum": ["accepted", "applied", "rejected"], "description": "accepted: in effect, not yet applied" },
+        "reason": { "type": "string" },
+        "text": { "type": "string" }
       }
     },
     "attention": {

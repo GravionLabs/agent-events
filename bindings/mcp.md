@@ -87,6 +87,10 @@ The server sends `notifications/resources/list_changed` when a run is added or r
 - A server decides which runs a client may read (for example only runs of the same user or workspace) and which runs it may emit to (for example only runs started in the same session or by the same user).
 - The security rules of the core apply: no secrets, prompts or model output in events, readers treat all text as untrusted.
 
+## Commands
+
+This draft defines no commands ([SPEC.md](../SPEC.md#commands)). It has no command tool, so a run on this binding takes no commands and its writer leaves `accepts` out of `run.started`. A command tool, and who may call it, are an open point.
+
 ## Not used
 
 - **MCP progress notifications** (`notifications/progress`): they belong to one request and its `progressToken`, end with it and cannot be replayed by another client. A server MAY additionally send them to the producer during a long tool call, but they are not agent-events.
@@ -94,6 +98,7 @@ The server sends `notifications/resources/list_changed` when a run is added or r
 
 ## Open points
 
+- A command tool (ADR 0005): how a controller submits a command, and who may call it.
 - Whether readers need a push variant that carries the events in the notification (lower latency, but outside standard MCP resource semantics).
 - Whether `agent_events_emit` should accept a batch of events.
 - Binding fixtures (`fixtures/bindings/mcp/`): recorded tool calls and resource reads for start, emit, retry with `idempotencyKey`, resume with `after`, abandoned session.
