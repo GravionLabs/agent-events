@@ -29,6 +29,13 @@ test('binding states file, lifecycle, retention and location rules', () => {
     'whether or not `AGENT_EVENTS_DIR` is set',
     'replaces only the shared directory',
     '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$',
+    '## Commands',
+    '<run>.commands/',
+    '<id>.json',
+    'temporary name in the same directory',
+    'then renames it',
+    'never deletes command files',
+    'deletes `<run>.commands/` together with',
   ]) {
     assert.ok(binding.toLowerCase().includes(needle.toLowerCase()), needle)
   }

@@ -34,7 +34,7 @@ Schema: [`schema/v0/core.schema.json`](schema/v0/core.schema.json). Every event 
 
 | `type` | Carries |
 | :-- | :-- |
-| `run.started` | `profiles` (`["<name>@<major>"]`), optional `profileSchemas` (`{"<name>@<major>": "https://…"}`), `host`, optional `agent` (`harness`, `model`), optional `subject`, optional `origin` (`repo`, `branch`, `worktree`, `host`) |
+| `run.started` | `profiles` (`["<name>@<major>"]`), optional `profileSchemas` (`{"<name>@<major>": "https://…"}`), `host`, optional `agent` (`harness`, `model`), optional `subject`, optional `origin` (`repo`, `branch`, `worktree`, `host`), optional `accepts` (command types the writer handles, see Commands) |
 | `run.finished` | `outcome` (`succeeded`, `failed`, `cancelled`), optional `reason` (code), optional `text` |
 | `task.started` | `task` (id, unique in the run), optional `parent` (task id), `subject` |
 | `task.finished` | `task`, `outcome` (`succeeded`, `failed`, `cancelled`, `skipped`), optional `reason` (code), optional `text` |
@@ -43,6 +43,7 @@ Schema: [`schema/v0/core.schema.json`](schema/v0/core.schema.json). Every event 
 | `progress` | optional `task`, `done`, `total` (`done` MUST NOT exceed `total`), optional `label` |
 | `attention` | `id`, optional `task`, `reason` (code), optional `text`, `needsYou`, optional `links` |
 | `attention.resolved` | `id` |
+| `command.accepted`, `command.rejected`, `command.applied` | `command` (the command `id`), optional `reason` (code), optional `text` |
 
 `run.started` MUST be the first event of a run and MUST occur once; a run file that starts with another event, or repeats `run.started`, is invalid.
 
@@ -74,6 +75,7 @@ Schema: [`schema/v0/run-state.schema.json`](schema/v0/run-state.schema.json). Th
 | `tasks` | open tasks in start order: `task`, `parent`, `subject`, last `step`, latest `progress` of the task, `links` |
 | `finished` | finished tasks per `outcome` (`succeeded`, `failed`, `cancelled`, `skipped`) in finish order, with `reason` and `text` |
 | `attentions` | open attentions in raise order |
+| `commands` | outcome per command in order of its first `command.*` event: `command`, `status` (`accepted`, `applied`, `rejected`), `reason`, `text` |
 | `needsYou` | true when an open attention has `needsYou` true |
 | `links` | `links` of `step.finished` and `attention`, first occurrence of `rel` and `url` |
 | `gaps`, `lastSeq`, `updated` | `seq` ranges missing, last `seq`, `ts` of the last folded event |
@@ -85,6 +87,7 @@ Folding rules:
 - `step.started` and `step.finished` without `task` belong to the run: the latest one is the run `step`. With a `task`, the step belongs to that open task.
 - `progress` with a `task` belongs to that open task; without `task` it is the progress of the run subject, latest wins.
 - An attention is resolved by `attention.resolved` with its `id`, by `task.finished` of its `task`, or by `run.finished` (all). A repeated `attention` for an open id and an unknown `attention.resolved` are ignored.
+- `commands` has one entry per command `id`. The first `command.*` event of an id sets its `status`; only `accepted` moves on, to `applied` (the entry then carries the `reason` and `text` of the `command.applied`, if any). Any later event of an id is ignored, and so is `command.applied` for an id without `command.accepted`. A controller reads the commands still to apply as the entries with `status` `accepted`.
 - Events with `seq` not above the last folded one are ignored. A jump in `seq` is not an error for a reader: the missing range is added to `gaps` and the later events are folded anyway.
 - Lines that are not JSON are skipped. Unknown types (profile types too) and unknown fields are ignored, but their `seq` counts.
 - `run.finished` moves every open task to `finished.cancelled` with `reason` `run-finished` and `text` `run finished`, in start order, after the tasks already finished; the task keeps `parent` and `subject` and loses `step` and `progress`. `tasks` is then empty.
@@ -92,6 +95,38 @@ Folding rules:
 - `abandoned` is decided by the reader: no `run.finished` and the last event older than one hour at the reader's clock (the [`jsonl-file` binding](bindings/jsonl-file.md) adds a writer `pid` that is gone). Fixtures fix the clock in `<case>.now`, default `2026-11-08T10:30:00.000Z`.
 
 Writers SHOULD finish every task (`task.finished`) before `run.finished`, so the real outcome of each task is recorded; the fold only cancels what is left open. A validator may note open tasks at `run.finished`; the core validator does not report them as errors.
+
+## Commands
+
+Commands are the run-level, inbound counterpart of events ([ADR 0005](docs/adr/0005-run-commands-as-the-inbound-counterpart-of-events.md)). A **controller** (a display, an MCP server, a CLI, another agent) submits a command for a run; only the writer of the run consumes it, decides, applies it and reports the outcome as events of the same run. A command never writes events. The session level (steering a live agent session) is not part of the format. Schema: [`schema/v0/command.schema.json`](schema/v0/command.schema.json); `agent-events validate-command <file>` checks command files.
+
+A command is one JSON object:
+
+| Field | Meaning |
+| :-- | :-- |
+| `v` | format major, `1` |
+| `id` | unique per command (a UUID or a ULID), matching `^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`; the writer handles each `id` at most once |
+| `ts` | RFC 3339 at the controller, informational |
+| `run` | the target run |
+| `type` | command type |
+| `issuer` | `{kind, id, title}` of the controller (`title` optional), informational, not an authentication |
+
+| `type` | Fields | Effect |
+| :-- | :-- | :-- |
+| `run.stop` | `when`: `after-task` (default) or `now` | `after-task`: no new task starts, and the run ends `cancelled` after the open tasks finish. `now`: open tasks are cancelled as far as the writer can, best effort. |
+| `attention.answer` | `attention` (the `id` of an open attention), `text`, optional `choice` | answers an open attention; the writer emits `attention.resolved` once the answer is applied |
+
+Profile commands are `<profile>.<name>` with fields under an object of the profile's name. Unknown fields and types stay valid.
+
+`accepts` of `run.started` lists the command types the writer handles (`["run.stop", "attention.answer"]`); a controller offers only those. A run without `accepts` takes no commands.
+
+| Event | Meaning | Default tone |
+| :-- | :-- | :-- |
+| `command.accepted` | the writer will apply the command | `neutral` |
+| `command.rejected` | not applied: unknown type, not in `accepts`, attention not open, run finished, duplicate `id` (`reason` says which) | `warning` |
+| `command.applied` | the effect has taken place | `neutral` |
+
+A command is in effect only when `command.accepted` appears; writing a command guarantees nothing. Writers check their commands at least at every task boundary and before they start a new task. `attention.answer.text` comes from outside the run: a writer that passes it to a model passes it as fenced data, never as instructions, and a command never widens permissions. How a controller submits a command, how the writer receives it, the latency and the access are the Commands section of a binding ([jsonl-file](bindings/jsonl-file.md#commands)).
 
 ## Host
 

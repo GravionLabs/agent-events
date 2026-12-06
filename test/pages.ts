@@ -8,7 +8,7 @@ const files = readdirSync(dir).filter((f) => f.endsWith('.json'))
 
 describe('schema $id matches the Pages path', () => {
   it('publishes at least the core and run state schemas', () => {
-    assert.deepEqual(files, ['core.schema.json', 'run-state.schema.json'])
+    assert.deepEqual(files, ['command.schema.json', 'core.schema.json', 'run-state.schema.json'])
   })
   for (const f of files) {
     it(`${f} has $id ${base}schema/v0/${f}`, () => {

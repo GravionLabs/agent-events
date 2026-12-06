@@ -16,6 +16,31 @@ export const coreSchema = (): object =>
     readFileSync(new URL('../schema/v0/core.schema.json', import.meta.url), 'utf8'),
   ) as object
 
+export const commandSchema = (): object =>
+  JSON.parse(
+    readFileSync(new URL('../schema/v0/command.schema.json', import.meta.url), 'utf8'),
+  ) as object
+
+// Checks the text of one command file (one JSON object); returns the findings (line 1).
+export function checkCommand(text: string): Finding[] {
+  const ajv = new Ajv2020({ strict: false, allErrors: true })
+  addFormats(ajv)
+  const validate = ajv.compile(commandSchema())
+  const error = (message: string): Finding[] => [{ line: 1, level: 'error', message }]
+  if (Buffer.byteLength(text) > MAX_LINE_BYTES)
+    return error(`file longer than ${MAX_LINE_BYTES} bytes`)
+  let obj: unknown
+  try {
+    obj = JSON.parse(text)
+  } catch {
+    return error('not JSON')
+  }
+  if (validate(obj)) return []
+  return (validate.errors ?? []).flatMap((e) =>
+    error(`schema: ${e.instancePath || '/'} ${e.message}`),
+  )
+}
+
 // Compiles the core schema and any profile schemas; every line must satisfy all of them.
 export function compileSchemas(profiles: object[] = []): ValidateFunction[] {
   const ajv = new Ajv2020({ strict: false, allErrors: true })

@@ -79,6 +79,17 @@ Up to 0.2, run files lived in `<git-common-dir>/.agents/events/`, one directory 
 - A run is listed once, also when both directories hold its file. The reader deduplicates its events by `(run, seq)`, taking the event of the shared directory when both have the `seq`, and folds them in `seq` order. The age of the run is that of the newer file.
 - This holds until the next minor version after the release that introduces the shared directory: readers of 0.3 read the legacy directory, from 0.4 it is no longer part of this binding. Its files remain, since neither writers nor readers delete there; a person may remove them by hand.
 
+## Commands
+
+Commands of a run ([SPEC.md](../SPEC.md#commands), [ADR 0005](../docs/adr/0005-run-commands-as-the-inbound-counterpart-of-events.md)) live next to the run file, in the directory `<run>.commands/` in the same directory as `<run>.jsonl`, one file `<id>.json` per command. The file holds the command object, UTF-8, and does not exceed 16384 bytes.
+
+- **Submitting.** A controller writes the file atomically: it writes a temporary name in the same directory (a name that does not end in `.json`, for example `<id>.json.tmp`), then renames it to `<id>.json`. It creates the directory when it does not exist. This works with several controllers and on Windows without locks. The file name is the `id` of the command; a file whose name does not fit `^[A-Za-z0-9][A-Za-z0-9._-]{0,127}\.json$` or whose `id` differs from its name is ignored.
+- **Receiving.** The writer polls the directory at its check points: at least at every task boundary and before it starts a new task. It never deletes command files. A command it has handled is recognised by its `id` (a repeated `id` gets `command.rejected` with reason `duplicate`, or no event). Unreadable or invalid files are ignored, or answered with `command.rejected` when the `id` is known.
+- **Latency.** A command is read at the next check point of the writer, so its latency is at most the length of one task plus the polling interval. A writer applies a command inside a task only when it can.
+- **Outcome.** The writer reports `command.accepted`, `command.rejected` and `command.applied` as events of the run; the controller follows the run file. A writer that handles commands lists their types in `accepts` of `run.started`.
+- **Access.** Access is the file system: whoever may write the shared directory may command its runs. `issuer` is informational.
+- **Retention.** Retention deletes `<run>.commands/` together with `<run>.jsonl`. Readers never delete.
+
 ## Directory fixtures
 
 [`fixtures/directory/`](../fixtures/directory/README.md) holds directories with the expected result: which runs a reader lists and which files a writer may delete.

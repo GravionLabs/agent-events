@@ -16,6 +16,7 @@ export function fold(text: string, now: Date): RunState {
   const seen = new Set<string>()
   const finished: Json = { succeeded: [], failed: [], cancelled: [], skipped: [] }
   const attentions: Json[] = []
+  const commands = new Map<string, Json>()
   const links: Link[] = []
   const gaps: { from: number; to: number }[] = []
   const state: Json = { v: 1, status: 'running' }
@@ -122,6 +123,23 @@ export function fold(text: string, now: Date): RunState {
         if (i >= 0) attentions.splice(i, 1)
         break
       }
+      case 'command.accepted':
+      case 'command.rejected':
+      case 'command.applied': {
+        if (typeof e.command !== 'string') break
+        const status = e.type.slice('command.'.length)
+        const known = commands.get(e.command)
+        // First outcome wins; only an accepted command moves on, to applied.
+        if (known ? !(known.status === 'accepted' && status === 'applied') : status === 'applied')
+          break
+        commands.set(e.command, {
+          command: e.command,
+          status,
+          ...(e.reason !== undefined && { reason: e.reason }),
+          ...(e.text !== undefined && { text: e.text }),
+        })
+        break
+      }
       default:
         break // unknown type or profile type: ignored
     }
@@ -137,6 +155,7 @@ export function fold(text: string, now: Date): RunState {
   state.finished = finished
   state.attentions = attentions
   state.needsYou = attentions.some((a) => a.needsYou)
+  state.commands = [...commands.values()]
   state.links = links
   state.gaps = gaps
   state.lastSeq = lastSeq
