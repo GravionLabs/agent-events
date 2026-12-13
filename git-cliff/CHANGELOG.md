@@ -5,14 +5,10 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [0.4.0] — 2026-12-06
-
-### Features
-- **commands**: Run commands of ADR 0005: schema, fold and jsonl-file binding (#85) (#119)
-
+## [0.4.1] — 2026-12-13
 
 ### Security
-- Renovate opens one grouped pull request on release/next (#117) (#118)
+- **skills**: Update the stack skills to the current release (#116) (#121)
 
 
 

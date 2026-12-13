@@ -5,7 +5,17 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [0.4.1] — 2026-12-13
+
+### Security
+- **skills**: Update the stack skills to the current release (#116) (#121)
+
+
 ## [0.4.0] — 2026-12-06
+
+### Documentation
+- Update CHANGELOG.md for v0.4.0 [skip ci]
+
 
 ### Features
 - **commands**: Run commands of ADR 0005: schema, fold and jsonl-file binding (#85) (#119)
