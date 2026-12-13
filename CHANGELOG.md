@@ -7,6 +7,10 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [0.4.1] — 2026-12-13
 
+### Documentation
+- Update CHANGELOG.md for v0.4.1 [skip ci]
+
+
 ### Security
 - **skills**: Update the stack skills to the current release (#116) (#121)
 
