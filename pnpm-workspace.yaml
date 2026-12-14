@@ -10,3 +10,5 @@ minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   # Renovate security update: ajv@8.18.0
   - ajv@8.18.0
+  # the shared site theme: its first version with the phone header fix (GravionLabs/helix#1642)
+  - "@gravionlabs/helix-starlight@23.6.2"
