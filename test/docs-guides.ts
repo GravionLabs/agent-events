@@ -420,7 +420,7 @@ describe('deliver and ci examples follow the profile rule', () => {
       /(?<![.\w-])(milestone-done|publish-ok|publish-failed)(?![\w-])|`(merged|handover|aside)`(?= \||, `ci\.)|"type":"(merged|handover|aside)"/
     const markdown = (dir: string): string[] =>
       readdirSync(join(root, dir), { withFileTypes: true }).flatMap((f) => {
-        if (['node_modules', '.vitepress'].includes(f.name)) return []
+        if (['node_modules', 'dist', '.astro'].includes(f.name)) return []
         const path = `${dir}/${f.name}`
         if (f.isDirectory()) return markdown(path)
         return f.name.endsWith('.md') ? [path] : []
@@ -432,22 +432,6 @@ describe('deliver and ci examples follow the profile rule', () => {
       if (!page.startsWith('docs/adr/'))
         assert.doesNotMatch(read(page), /deliver@1|deliver\.release\.|rcVersion/, page)
     }
-  })
-})
-
-describe('the site mirrors the repository', () => {
-  const pages = ['docs', 'bindings'].flatMap((d) =>
-    readdirSync(join(root, d))
-      .filter((f) => f.endsWith('.md'))
-      .map((f) => `${d}/${f}`),
-  )
-  for (const page of pages) {
-    it(`site/${page} only includes ${page}`, () => {
-      assert.equal(read(`site/${page}`).trim(), `<!--@include: ../../${page}-->`)
-    })
-  }
-  it('site/SPEC.md only includes SPEC.md', () => {
-    assert.equal(read('site/SPEC.md').trim(), '<!--@include: ../SPEC.md-->')
   })
 })
 

@@ -21,7 +21,7 @@ describe('supported Node floor is aligned (#10)', () => {
     assert.equal(read('.nvmrc').trim(), String(FLOOR))
     assert.match(
       read('.github/workflows/pages.yml'),
-      /uses: GravionLabs\/ci\/\.github\/workflows\/vitepress-pages\.yml@v1/,
+      /uses: GravionLabs\/ci\/\.github\/workflows\/pages\.yml@v1/,
     )
   })
   it('CI runs the built CLI on the package floor and the development floor', () => {

@@ -1,0 +1,8 @@
+/* Fixes for the shared theme (`@gravionlabs/helix-starlight`); remove each with the version that has it. */
+
+/* The theme's `display: table` lets a wide table push the whole page sideways on a phone; the table
+   scrolls on its own instead, as in VitePress. */
+.sl-markdown-content table:not(:where(.not-content *)) {
+  display: block;
+  overflow-x: auto;
+}
