@@ -13,6 +13,7 @@ const base = '/agent-events/'
 /** The HTML files GitHub Pages serves today: a page that moves breaks links from outside. */
 const pages = [
   '404.html',
+  'README.html',
   'SPEC.html',
   'bindings/jsonl-file.html',
   'bindings/mcp.html',
@@ -69,8 +70,6 @@ describe('the built site', () => {
     const broken = [...html(page).matchAll(/(?:href|src)="([^"#?]*)/g)]
       .map((m) => m[1] as string)
       .filter((url) => url.startsWith('/') && !url.startsWith('//'))
-      // Starlight's default favicon: the site has none, as before
-      .filter((url) => url !== `${base}favicon.svg`)
       // the home link has no trailing slash (`trailingSlash: 'never'`); GitHub Pages redirects it
       .filter((url) => url !== base.slice(0, -1))
       .filter((url) => !url.startsWith(base) || !served(url.slice(base.length)))
@@ -88,7 +87,48 @@ describe('the built site', () => {
   it('has the hero and the feature cards on the home page', () => {
     const home = html('index.html')
     expect(home).toContain('class="VPHero"')
-    expect(home.match(/class="VPFeature"/g)).toHaveLength(3)
+    expect(home.match(/class="VPFeature"/g)).toHaveLength(4)
+  })
+
+  it('has the picture beside the hero and a short start below the cards', () => {
+    const home = html('index.html')
+    expect(home.indexOf('class="hero-picture-svg"')).toBeGreaterThan(home.indexOf('class="VPHero"'))
+    expect(home.indexOf('id="start"')).toBeGreaterThan(home.indexOf('class="VPFeatures"'))
+    expect(home).toContain(`href="${base}docs/getting-started"`)
+    // what the README has is on its own page
+    expect(home).not.toContain('<table')
+    expect(home).not.toMatch(/id="(contents|development|release)"/)
+  })
+
+  it('leads from each card to a page and a heading that exist', () => {
+    const cards = [...html('index.html').matchAll(/<a[^>]*class="VPFeature"[^>]*>/g)].map(
+      (m) => /href="([^"]*)"/.exec(m[0])?.[1] as string,
+    )
+    expect(cards).toEqual(
+      ['SPEC', 'docs/bindings', 'docs/profiles', 'README#validate-a-run-file'].map((p) => base + p),
+    )
+    expect(html('README.html')).toContain('id="validate-a-run-file"')
+  })
+
+  it('has the README as "About agent-events", first in the sidebar', () => {
+    const readme = html('README.html')
+    expect(readme).toMatch(/<h1[^>]*>About agent-events<\/h1>/)
+    expect(readme).toMatch(/<table/)
+    const sidebar = html('SPEC.html').split('sidebar-content')[1] as string
+    expect(/<a[^>]*href="([^"]*)"/.exec(sidebar)?.[1]).toBe(`${base}README`)
+  })
+
+  it('has the logo, the favicon and the preview picture', () => {
+    const home = html('index.html')
+    expect(home).toMatch(/<img[^>]*src="[^"]*logo[^"]*\.svg"/)
+    expect(home).toContain(`href="${base}favicon.svg"`)
+    expect(existsSync(join(dist, 'favicon.svg'))).toBe(true)
+    expect(home).toContain(
+      'property="og:image" content="https://gravionlabs.github.io/agent-events/social-preview.png"',
+    )
+    // the width and height in the header of the PNG
+    const png = readFileSync(join(dist, 'social-preview.png'))
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630])
   })
 
   it('has the sidebar, the nav links and the search on a content page', () => {

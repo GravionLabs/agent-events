@@ -1,6 +1,6 @@
 /**
- * The front matter of the home page: the hero and the feature cards above the README, which has no
- * front matter, so that it reads well on GitHub.
+ * The front matter of the start page: the hero and the feature cards above `src/home.md`. The picture
+ * beside the hero is in `components/Hero.astro`.
  */
 export const HOME = {
   template: 'splash',
@@ -31,6 +31,11 @@ export const HOME = {
       title: 'Profiles',
       details: 'A profile adds the event types and fields of one kind of run.',
       link: '/docs/profiles',
+    },
+    {
+      title: 'Tools',
+      details: 'The validator, the state command and a GitHub Action.',
+      link: '/README#validate-a-run-file',
     },
   ],
 }

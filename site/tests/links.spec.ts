@@ -12,7 +12,10 @@ describe('link rewrite of the pages', () => {
     )
     expect(rewriteLink('bindings/jsonl-file.md', 'SPEC.md', '/')).toBe('/bindings/jsonl-file')
     expect(rewriteLink('../bindings/mcp.md', 'docs/bindings.md', '/')).toBe('/bindings/mcp')
-    expect(rewriteLink('../README.md', 'docs/bindings.md', '/repo/')).toBe('/repo/')
+    expect(rewriteLink('../README.md', 'docs/bindings.md', '/repo/')).toBe('/repo/README')
+    expect(rewriteLink('../../docs/getting-started.md', 'site/src/home.md', '/repo/')).toBe(
+      '/repo/docs/getting-started',
+    )
   })
 
   it('turns a link to any other repository file into a GitHub blob URL', () => {

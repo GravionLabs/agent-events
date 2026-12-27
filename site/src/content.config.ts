@@ -16,7 +16,7 @@ const pages = glob({
 
 /**
  * The glob loader, with the front matter the Markdown does not have: the title from the first heading,
- * and the hero of the home page.
+ * the hero of the home page, and the title of the README, whose heading is only the name.
  */
 const docs: Loader = {
   name: 'agent-events-docs',
@@ -29,7 +29,10 @@ const docs: Loader = {
           data: {
             ...props.data,
             ...(props.id === 'index' ? HOME : {}),
-            title: titleOf(readFileSync(props.filePath!, 'utf8')),
+            title:
+              props.id === 'README'
+                ? 'About agent-events'
+                : titleOf(readFileSync(props.filePath!, 'utf8')),
           },
         }),
     }),
