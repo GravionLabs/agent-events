@@ -1,0 +1,51 @@
+---
+// The hero of the theme with a picture beside it: a run file and the state it folds to. The theme renders
+// the hero and the feature cards as siblings, so the grid places the picture between the two: beside the
+// hero when the page is wide, below it when it is narrow.
+import HelixHero from '@gravionlabs/helix-starlight/components/Hero.astro'
+import picture from '../assets/hero.svg?raw'
+---
+
+<div class="home-hero">
+  <HelixHero />
+  <div class="picture" set:html={picture} />
+</div>
+
+<style>
+  .home-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 1152px;
+    margin: 0 auto;
+  }
+  .picture {
+    order: 1;
+    margin: 0 0 32px;
+  }
+  .picture :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .home-hero :global(.VPFeatures) {
+    order: 2;
+    width: 100%;
+  }
+  @media (min-width: 960px) {
+    .home-hero {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 48px;
+      align-items: center;
+    }
+    .picture {
+      order: 0;
+      margin: 32px 0;
+    }
+    .home-hero :global(.VPFeatures) {
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+</style>

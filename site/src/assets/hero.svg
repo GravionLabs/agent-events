@@ -1,0 +1,52 @@
+<svg class="hero-picture-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 525" width="440" height="525" role="img" aria-label="A run file and the state it folds to. Four events, one per line: run r1 started, task t1 “Add search” started, its progress is 2 of 3, and an attention ci-red needs you. The state: the run is running, task t1 is at 2 of 3, and it needs you.">
+  <!-- The picture of the hero. tests/picture.spec.ts reads the events (g.event) and the state (g.state):
+       the lines of a group, trimmed and joined, are one JSON value. The colors are those of the theme. -->
+  <style>
+    .hero-picture-svg text { font: 12.5px var(--vp-font-family-mono, ui-monospace, menlo, consolas, monospace); fill: var(--vp-c-text-1, #3c3c43); }
+    .hero-picture-svg .label { font: 600 13px var(--vp-font-family-base, system-ui, sans-serif); fill: var(--vp-c-text-2, #67676c); }
+    .hero-picture-svg .panel { fill: var(--vp-c-bg-soft, #f6f6f7); stroke: var(--vp-c-divider, #e2e2e3); }
+    .hero-picture-svg .mark { fill: var(--vp-c-brand-1, #0a4f56); }
+    .hero-picture-svg .arrow { fill: none; stroke: var(--vp-c-brand-1, #0a4f56); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+  <rect class="panel" x="1" y="1" width="438" height="297" rx="12" />
+  <text class="label" x="16" y="25">r1.jsonl: one event per line</text>
+  <g class="event">
+    <rect class="mark" x="12" y="41" width="3" height="48" rx="1.5" />
+    <text x="24" y="52">{"v":1,"seq":1,"ts":"2026-12-27T09:00:00Z",</text>
+    <text x="32" y="69">"run":"r1","type":"run.started","tone":"neutral",</text>
+    <text x="32" y="86">"profiles":[],"host":{}}</text>
+  </g>
+  <g class="event">
+    <rect class="mark" x="12" y="100" width="3" height="65" rx="1.5" />
+    <text x="24" y="111">{"v":1,"seq":2,"ts":"2026-12-27T09:01:00Z",</text>
+    <text x="32" y="128">"run":"r1","type":"task.started","tone":"neutral",</text>
+    <text x="32" y="145">"task":"t1","subject":{"kind":"task","id":"7",</text>
+    <text x="32" y="162">"title":"Add search"}}</text>
+  </g>
+  <g class="event">
+    <rect class="mark" x="12" y="176" width="3" height="48" rx="1.5" />
+    <text x="24" y="187">{"v":1,"seq":3,"ts":"2026-12-27T09:02:00Z",</text>
+    <text x="32" y="204">"run":"r1","type":"progress","tone":"info",</text>
+    <text x="32" y="221">"task":"t1","done":2,"total":3}</text>
+  </g>
+  <g class="event">
+    <rect class="mark" x="12" y="235" width="3" height="48" rx="1.5" />
+    <text x="24" y="246">{"v":1,"seq":4,"ts":"2026-12-27T09:03:00Z",</text>
+    <text x="32" y="263">"run":"r1","type":"attention","tone":"warning",</text>
+    <text x="32" y="280">"id":"a1","reason":"ci-red","needsYou":true}</text>
+  </g>
+  <path class="arrow" d="M220 306v28m-7 -8l7 8l7 -8" />
+  <text class="label" x="236" y="326">fold</text>
+  <rect class="panel" x="1" y="344" width="438" height="180" rx="12" />
+  <text class="label" x="16" y="368">run state (excerpt)</text>
+  <g class="state">
+    <text x="24" y="394">{"run":"r1","status":"running",</text>
+    <text x="38" y="411">"tasks":[{"task":"t1",</text>
+    <text x="52" y="428">"subject":{"kind":"task","id":"7",</text>
+    <text x="52" y="445">"title":"Add search"},</text>
+    <text x="52" y="462">"progress":{"done":2,"total":3}}],</text>
+    <text x="38" y="479">"attentions":[{"id":"a1","reason":"ci-red",</text>
+    <text x="52" y="496">"needsYou":true}],</text>
+    <text x="38" y="513">"needsYou":true,"lastSeq":4}</text>
+  </g>
+</svg>

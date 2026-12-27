@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Three events and, below the line of the fold, the one state they give. Edges sit on a grid of 32 pixels. -->
+  <linearGradient id="teal" x2="1" y2="1"><stop stop-color="#0a4f56" /><stop offset="1" stop-color="#06282f" /></linearGradient>
+  <rect width="512" height="512" rx="112" fill="url(#teal)" />
+  <g fill="#f0fdfa">
+    <rect x="96" y="96" width="320" height="64" rx="32" />
+    <rect x="96" y="192" width="224" height="64" rx="32" />
+  </g>
+  <rect x="96" y="320" width="320" height="96" rx="32" fill="#fbbf24" />
+</svg>
