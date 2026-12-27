@@ -76,13 +76,26 @@ describe('the brand color', () => {
   })
 
   // The backgrounds are those of the theme (`--vp-c-bg`, `--vp-c-bg-soft`, the code blocks).
+  const dark = ['#1b1b1f', '#202127', '#161618']
+
   it.each([
     ['light', '1', ['#ffffff', '#f6f6f7']],
     ['light hover', '2', ['#ffffff', '#f6f6f7']],
-    ['dark', 'dark-1', ['#1b1b1f', '#202127', '#161618']],
+    ['dark', 'dark-1', dark],
   ])('has readable text in %s', (_, name, backgrounds) => {
     for (const background of backgrounds)
       expect(contrast(step(name), rgb(background))).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('has readable text in dark hover', () => {
+    // The theme would take step 2 here; site/src/styles/helix-fixes.css overrides it.
+    const fixes = read('../src/styles/helix-fixes.css')
+    const rule =
+      /:root:not\(\[data-theme='light'\]\) \.sl-markdown-content a[^{]*:hover \{\s*color: var\(--vp-c-brand-(\d)\);/
+    const name = rule.exec(fixes)?.[1]
+    expect(name).toBeDefined()
+    for (const background of dark)
+      expect(contrast(step(`dark-${name}`), rgb(background))).toBeGreaterThanOrEqual(4.5)
   })
 
   it.each(['3', '2', 'dark-3', 'dark-2'])('has readable buttons: white on step %s', (name) => {
