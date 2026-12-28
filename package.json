@@ -28,7 +28,7 @@
     "LICENSE-APACHE"
   ],
   "engines": {
-    "node": ">=22"
+    "node": ">=26.15.1"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -47,6 +47,6 @@
     "@biomejs/biome": "^2.0.0",
     "@types/node": "^26.0.0",
     "git-cliff": "^2.14.2",
-    "typescript": "^5.9.0"
+    "typescript": "^7.1.2"
   }
 }
