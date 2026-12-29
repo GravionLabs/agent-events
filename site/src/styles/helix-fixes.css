@@ -6,3 +6,10 @@
   display: block;
   overflow-x: auto;
 }
+
+/* In dark the theme colors a hovered content link, and the link of the 404 page, with `--vp-c-brand-2`, which is too dark to read
+   with this brand (3.1:1); step 2 stays as it is, it is the hover background of the buttons. */
+:root:not([data-theme='light']) .sl-markdown-content a:not(:where(.not-content *)):hover,
+:root:not([data-theme='light']) .VPNotFound .link:hover {
+  color: var(--vp-c-brand-1);
+}

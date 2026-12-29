@@ -3,22 +3,25 @@
 export const REPO_URL = 'https://github.com/GravionLabs/agent-events'
 export const repoBlob = `${REPO_URL}/blob/main/`
 
+/** The file of the start page: the one page that is written for the site. */
+export const HOME_PAGE = 'site/src/home.md'
+
 /** The pages, relative to the repository root. ADRs (`docs/adr/`) and everything else stay on GitHub. */
-export const PAGE_PATTERN = ['README.md', 'SPEC.md', 'docs/*.md', 'bindings/*.md']
+export const PAGE_PATTERN = [HOME_PAGE, 'README.md', 'SPEC.md', 'docs/*.md', 'bindings/*.md']
 
 /** True for a path of the repository that is a page of the site. */
 export function isPage(repoPath: string): boolean {
-  return /^(README|SPEC|docs\/[^/]+|bindings\/[^/]+)\.md$/.test(repoPath)
+  return repoPath === HOME_PAGE || /^(README|SPEC|docs\/[^/]+|bindings\/[^/]+)\.md$/.test(repoPath)
 }
 
-/** The id of the page of a file, with the case of the file: `SPEC.md` gives `SPEC`. `README.md` is the home. */
+/** The id of the page of a file, with the case of the file: `SPEC.md` gives `SPEC`. The start page is `index`. */
 export function pageId(repoPath: string): string {
-  return repoPath === 'README.md' ? 'index' : repoPath.replace(/\.md$/, '')
+  return repoPath === HOME_PAGE ? 'index' : repoPath.replace(/\.md$/, '')
 }
 
 /** The path of the page below the base: `/`, `/SPEC`, `/docs/profiles`. */
 export function routeOf(repoPath: string): string {
-  return repoPath === 'README.md' ? '/' : `/${pageId(repoPath)}`
+  return repoPath === HOME_PAGE ? '/' : `/${pageId(repoPath)}`
 }
 
 /** The title of a page: its first `# ` heading. */

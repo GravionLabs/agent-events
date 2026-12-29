@@ -1,7 +1,13 @@
 name: ci
 on:
   push:
+    branches: [main, "release/**"]
   pull_request:
+# A newer push to a pull request ends its older run. Each commit of main and release/** has a group of its own, so none
+# of their runs is cancelled or displaced while it waits.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
